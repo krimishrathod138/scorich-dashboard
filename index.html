@@ -1,0 +1,3386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorich Foils – Financial Model</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #f5f7fb;
+      --bg-card: #ffffff;
+      --border-soft: #e4e7f0;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --primary: #2563eb;
+      --primary-soft: #e0ebff;
+      --danger-soft: #fee2e2;
+      --danger-border: #fecaca;
+      --danger: #b91c1c;
+      --radius-lg: 16px;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.12);
+      --shadow-subtle: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --nav-blur: 12px;
+    }
+
+    :root[data-theme="dark"] {
+      --bg-page: #020617;
+      --bg-card: #020617;
+      --border-soft: #111827;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --primary: #60a5fa;
+      --primary-soft: rgba(37, 99, 235, 0.15);
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --danger-border: rgba(248, 113, 113, 0.5);
+      --danger: #f97373;
+      --shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.65);
+      --shadow-subtle: 0 16px 32px rgba(0, 0, 0, 0.5);
+      --nav-blur: 18px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #eef2ff 0, #f5f7fb 45%, #f9fafb 100%);
+      color: var(--text-main);
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    :root[data-theme="dark"] body {
+      background: radial-gradient(circle at top left, #0b1120 0, #020617 50%, #020617 100%);
+    }
+
+    /* ============ TOP NAV ============ */
+    .top-nav {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(var(--nav-blur));
+      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 32px;
+      display: flex;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    :root[data-theme="dark"] .top-nav {
+      background: rgba(15, 23, 42, 0.92);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: conic-gradient(from 140deg, #4f46e5, #0ea5e9, #22c55e, #f97316, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-logo::after {
+      content: "";
+      width: 74%;
+      height: 74%;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 20%, #eff6ff, #1d4ed8);
+    }
+
+    :root[data-theme="dark"] .brand-logo::after {
+      background: radial-gradient(circle at 30% 20%, #1f2937, #1d4ed8);
+    }
+
+    .brand-text {
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .brand-text strong {
+      font-size: 16px;
+      display: block;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .model-block {
+      text-align: center;
+      flex: 1;
+    }
+
+    .model-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .model-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+    }
+
+    .nav-right-label {
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .nav-right-label strong {
+      display: block;
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    .profile-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      padding: 2px;
+      background: conic-gradient(from 140deg, #22c55e, #0ea5e9, #a855f7, #f97316, #22c55e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+    }
+
+    .profile-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: #f9fafb;
+    }
+
+    :root[data-theme="dark"] .profile-inner {
+      background: #020617;
+    }
+
+    .theme-toggle {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.15s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-toggle-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .theme-toggle span {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.15);
+      border-color: var(--primary-soft);
+    }
+
+    :root[data-theme="dark"] .theme-toggle {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: #1f2937;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.8);
+    }
+
+    /* ============ TABS ============ */
+    .tabs-wrapper {
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    :root[data-theme="dark"] .tabs-wrapper {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: #111827;
+    }
+
+    .tabs {
+      max-width: 1280px;
+      width: 100%;
+      padding: 10px 32px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .tab {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+    }
+
+    .tab:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(148, 163, 184, 0.35);
+    }
+
+    .tab.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    :root[data-theme="dark"] .tab {
+      background: #020617;
+      color: #9ca3af;
+    }
+
+    :root[data-theme="dark"] .tab.active {
+      background: rgba(37, 99, 235, 0.18);
+    }
+
+    /* ============ MAIN LAYOUT ============ */
+    .page {
+      display: flex;
+      justify-content: center;
+      padding: 22px 16px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+    }
+
+    .section {
+      display: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============ DASHBOARD ============ */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(239, 246, 255, 0.9), var(--bg-card));
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      padding: 14px 16px 16px;
+      box-shadow: var(--shadow-subtle);
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.12), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      transform: translate3d(-10px, -10px, 0);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-soft);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    :root[data-theme="dark"] .card {
+      background: radial-gradient(circle at top left, rgba(30, 64, 175, 0.18), #020617);
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .card-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .card-value {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .card-unit {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .card-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      padding: 16px 18px 20px;
+      box-shadow: var(--shadow-subtle);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .chart-card::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.09), transparent 60%);
+      right: -60px;
+      top: -80px;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .chart-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-soft);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    .chart-card:hover::after {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    :root[data-theme="dark"] .chart-card {
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.95), #020617);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .chart-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chart-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #64748b;
+    }
+
+    :root[data-theme="dark"] .chart-tag {
+      border-color: rgba(148, 163, 184, 0.5);
+      color: #9ca3af;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 230px;
+    }
+
+    .chart-card.full .chart-wrapper {
+      height: 260px;
+    }
+
+    .chart-wrapper canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* YEAR FILTER CARD & TOGGLES */
+    .year-filter-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+    }
+
+    .year-filter-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .year-toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .year-toggle {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .year-toggle.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+    }
+
+    .year-toggle:hover {
+      transform: translateY(-2px);
+    }
+
+    /* ============ ASSUMPTIONS ============ */
+    .scenario-banner {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(248, 113, 113, 0.35);
+    }
+
+    :root[data-theme="dark"] .scenario-banner {
+      background: rgba(127, 29, 29, 0.3);
+      box-shadow: 0 18px 40px rgba(127, 29, 29, 0.7);
+    }
+
+    .scenario-text-main {
+      font-size: 13px;
+    }
+
+    .scenario-text-main span {
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .scenario-text-sub {
+      font-size: 11px;
+      color: #b45309;
+      margin-top: 2px;
+    }
+
+    :root[data-theme="dark"] .scenario-text-sub {
+      color: #f97316;
+    }
+
+    .scenario-buttons {
+      display: inline-flex;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 2px;
+      background: #fee2e2;
+    }
+
+    :root[data-theme="dark"] .scenario-buttons {
+      background: rgba(127, 29, 29, 0.6);
+    }
+
+    .scenario-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      cursor: pointer;
+      color: #b45309;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .scenario-btn.active {
+      background: var(--danger);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .assumptions-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      padding: 16px 18px 14px;
+      box-shadow: var(--shadow-subtle);
+      margin-bottom: 18px;
+    }
+
+    :root[data-theme="dark"] .assumptions-card {
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.95), #020617);
+    }
+
+    .assumptions-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .assumptions-caption {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .assumptions-subtitle {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin: 10px 0 6px;
+    }
+
+    .assumptions-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+
+    .assumptions-table thead {
+      background: #f3f4f6;
+    }
+
+    :root[data-theme="dark"] .assumptions-table thead {
+      background: #020617;
+    }
+
+    .assumptions-table th,
+    .assumptions-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #edf1f6;
+    }
+
+    :root[data-theme="dark"] .assumptions-table th,
+    :root[data-theme="dark"] .assumptions-table td {
+      border-bottom-color: #111827;
+    }
+
+    .assumptions-table th {
+      font-weight: 600;
+      color: #6b7280;
+      text-align: right;
+    }
+
+    .assumptions-table th:first-child {
+      text-align: left;
+      width: 200px;
+    }
+
+    .assumptions-table td:first-child {
+      font-weight: 500;
+      color: #374151;
+    }
+
+    :root[data-theme="dark"] .assumptions-table td:first-child {
+      color: #e5e7eb;
+    }
+
+    .assumption-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+      width: 100%;
+    }
+
+    .assumption-input {
+      width: 64px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+      font-size: 11px;
+      text-align: right;
+      outline: none;
+      transition: border 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    :root[data-theme="dark"] .assumption-input {
+      background: #020617;
+      color: #e5e7eb;
+    }
+
+    .assumption-input:focus {
+      background: #ffffff;
+      border-color: var(--primary-soft);
+      box-shadow: 0 0 0 1px #dbeafe;
+    }
+
+    :root[data-theme="dark"] .assumption-input:focus {
+      background: #020617;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.6);
+    }
+
+    .input-suffix {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Global valuation */
+    .valuation-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .valuation-item {
+      font-size: 12px;
+    }
+
+    .valuation-item-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .valuation-name {
+      color: #4b5563;
+    }
+
+    :root[data-theme="dark"] .valuation-name {
+      color: #e5e7eb;
+    }
+
+    .valuation-value {
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 12px;
+    }
+
+    .valuation-item input[type="range"] {
+      width: 100%;
+      accent-color: #2563eb;
+    }
+
+    :root[data-theme="dark"] .valuation-item input[type="range"] {
+      accent-color: #60a5fa;
+    }
+
+    /* Placeholder sections */
+    .placeholder-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 1024px) {
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+      .chart-card.full .chart-wrapper {
+        height: 240px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .top-nav-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .nav-right {
+        align-self: stretch;
+        justify-content: space-between;
+      }
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+      .valuation-row {
+        grid-template-columns: 1fr;
+      }
+      .scenario-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav {
+        padding-inline: 16px;
+      }
+      .tabs {
+        padding-inline: 16px;
+      }
+      .page {
+        padding-inline: 12px;
+      }
+    }
+
+
+    /* Fix P&L year alignment without changing design */
+.pl-table th,
+.pl-table td {
+  text-align: center !important;
+}
+
+.pl-table th:first-child,
+.pl-table td:first-child {
+  text-align: left !important;
+}
+
+
+/* Align years perfectly without changing design */
+.pl-table th,
+.pl-table td {
+  text-align: center !important;
+}
+
+.pl-table th:first-child,
+.pl-table td:first-child {
+  text-align: left !important;
+}
+
+
+
+
+/* Two-tone Balance Sheet Design (Different from Cash Flow) */
+
+.bs-assets-header {
+  background: #e9f9f0;   /* Light green */
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.bs-assets-total {
+  background: #d9f3e4;   /* Slightly darker green */
+  font-weight: 700;
+}
+
+.bs-liabilities-header {
+  background: #fde8e8;   /* Light red */
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.bs-liabilities-total {
+  background: #fbd5d5;   /* Slightly darker red */
+  font-weight: 700;
+}
+
+.bs-equity-header {
+  background: #f3e8ff;   /* Light purple */
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.bs-equity-total {
+  background: #e9d5ff;   /* Slightly darker purple */
+  font-weight: 700;
+}
+
+/* Align years (same rule as P&L & Cash Flow) */
+.bs-table th,
+.bs-table td {
+  text-align: center !important;
+}
+
+.bs-table th:first-child,
+.bs-table td:first-child {
+  text-align: left !important;
+}
+
+/* Hide child rows by default */
+.hover-child {
+  display: none;
+  background: #f9fbff;
+}
+
+/* Show child rows when parent row is hovered */
+.hover-parent:hover + .hover-child,
+.hover-parent:hover + .hover-child + .hover-child {
+  display: table-row;
+}
+
+/* Smooth shading so it looks natural */
+.hover-child td {
+  border-top: 1px solid #eef2f7;
+}
+
+/* ===== P&L HEADER WITH RIGHT BUTTONS ===== */
+.pl-header {
+  display: flex;
+  align-items: center;
+  width: 100%;          /* ← ADD THIS */
+}
+
+.pl-header .assumptions-title {
+  margin-right: auto;  /* ← ADD THIS */
+}
+
+.pl-toggle {
+  display: inline-flex;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1px solid var(--border-soft);
+}
+
+.pl-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.pl-btn.active {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+
+/* Dark mode support */
+:root[data-theme="dark"] .pl-toggle {
+  background: rgba(37, 99, 235, 0.15);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Scenario banner */
+.scenario-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffe6e6;
+  border: 1px solid #ffc9c9;
+  padding: 16px 20px;
+  border-radius: 14px;
+  margin: 14px 0;
+}
+
+.scenario-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #ccc;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scenario-btn.active {
+  background: #c81e1e;
+  color: #fff;
+  border-color: #c81e1e;
+}
+
+/* ===== WORKING CAPITAL ONLY ===== */
+
+/* Hide WC child rows */
+tr.wc-child {
+  display: none;
+  background: #f9fbff;
+}
+
+/* Show ONLY WC children when WC parent is hovered */
+tr.wc-parent:hover ~ tr.wc-child {
+  display: table-row;
+}
+
+
+  </style>
+</head>
+<body>
+  <!-- ================= TOP NAV ================= -->
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <div class="brand-block">
+        <div class="brand-logo"></div>
+        <div class="brand-text">
+          <strong>Sorich Foils</strong>
+          <span>Financial Model</span>
+        </div>
+      </div>
+
+      <div class="model-block">
+        <div class="model-title">Financial Kpi Dashboard</div>
+        <div class="model-subtitle">Dashboard &amp; Assumptions Workspace</div>
+      </div>
+
+      <div class="nav-right">
+        <button class="theme-toggle" id="themeToggle">
+          <div class="theme-toggle-icon" id="themeIcon">🌞</div>
+          <span id="themeLabel">LIGHT</span>
+        </button>
+        <div class="nav-right-label">
+          Model Status
+          <strong>Live &amp; Linked</strong>
+        </div>
+        <div class="profile-pill"><div class="profile-inner"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= TABS ================= -->
+  <div class="tabs-wrapper">
+    <div class="tabs">
+      <button class="tab active" data-target="dashboard-section">Dashboard</button>
+      <button class="tab" data-target="assumptions-section">Assumptions</button>
+      <button class="tab" data-target="pl-section">Profit &amp; Loss</button>
+      <button class="tab" data-target="bs-section">Balance Sheet</button>
+      <button class="tab" data-target="cf-section">Cash Flow</button>
+    </div>
+  </div>
+
+  <!-- ================= PAGE BODY ================= -->
+  <div class="page">
+    <main class="container">
+
+      <!-- ===== DASHBOARD ===== -->
+      <section id="dashboard-section" class="section active">
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-label"> Total Revenue</div>
+            <div class="card-value-row">
+              <div class="card-value" data-value="18.35">₹18.35</div>
+              <div class="card-unit">Cr</div>
+            </div>
+            <div class="card-meta">Previous year: ₹401.10 Cr (FY24-25)</div>
+          </div>
+
+          <div class="card">
+            <div class="card-label"> Gross Profit</div>
+            <div class="card-value-row">
+              <div class="card-value" data-value="3.69">₹3.69</div>
+              <div class="card-unit">Cr</div>
+            </div>
+            <div class="card-meta">GP Margin: 20%</div>
+          </div>
+
+          <div class="card">
+            <div class="card-label"> EBITDA</div>
+            <div class="card-value-row">
+              <div class="card-value" data-value="1.21">₹1.21</div>
+              <div class="card-unit">Cr</div>
+            </div>
+            <div class="card-meta">EBITDA Margin: 7%</div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">PAT</div>
+            <div class="card-value-row">
+              <div class="card-value" data-value="8.33">₹8.33</div>
+              <div class="card-unit">Cr</div>
+            </div>
+            <div class="card-meta">PAT Margin: 5%</div>
+          </div>
+        </div>
+
+        <!-- YEAR SELECTION BAR (controls all charts) -->
+        <div class="chart-card year-filter-card">
+          <div class="year-filter-label">SELECT YEARS</div>
+          <div class="year-toggle-group">
+            <button class="year-toggle active" data-year="FY21-22">FY21-22</button>
+            <button class="year-toggle active" data-year="FY22-23">FY22-23</button>
+            <button class="year-toggle active" data-year="FY23-24">FY23-24</button>
+            <button class="year-toggle active" data-year="FY24-25">FY24-25</button>
+            <button class="year-toggle active" data-year="FY25-26">FY25-26</button>
+          </div>
+        </div>
+
+        <div class="analysis-grid">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Margin Analysis </div>
+              </div>
+              <div class="chart-tag">MARGINS</div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="marginChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Profitability Trends</div>
+                <div class="chart-subtitle">FY21-22 to FY25-26</div>
+              </div>
+              <div class="chart-tag">HISTORICAL</div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="profitabilityChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card full">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Financial Performance Overview</div>
+              <div class="chart-subtitle">Revenue, EBITDA &amp; PAT (₹ Cr)</div>
+            </div>
+            <div class="chart-tag">OVERVIEW</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="performanceChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ASSUMPTIONS ===== -->
+      <section id="assumptions-section" class="section">
+        <div class="scenario-banner">
+          <div>
+            <div class="scenario-text-main">
+              Current Scenario:
+              <span id="scenarioName">Bear Case</span>
+            </div>
+            <div class="scenario-text-sub">
+              Editing any assumption will automatically switch the scenario to <strong>Custom</strong>.
+            </div>
+          </div>
+
+          <div class="scenario-buttons">
+            <button class="scenario-btn active" data-scenario="bear">Bear</button>
+            <button class="scenario-btn" data-scenario="base">Base</button>
+            <button class="scenario-btn" data-scenario="bull">Bull</button>
+          </div>
+        </div>
+
+        <div class="assumptions-card">
+          <div class="assumptions-title">Forecast Assumptions (FY26E – FY30F)</div>
+          <div class="assumptions-caption">Drivers used to project Sorich Foils’ P&amp;L and working capital.</div>
+
+          <div class="assumptions-subtitle">Profit &amp; Loss Drivers</div>
+          <table class="assumptions-table" id="plAssumptions">
+            <thead>
+            <tr>
+              <th>Driver</th>
+              <th>FY26E</th>
+              <th>FY27F</th>
+              <th>FY28F</th>
+              <th>FY29F</th>
+              <th>FY30F</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr data-key="revenueGrowth">
+              <td>Revenue Growth</td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+            </tr>
+            <tr data-key="cogs">
+              <td>COGS (% of Revenue)</td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+            </tr>
+            <tr data-key="employeeCost">
+              <td>Employee Cost (% of Rev)</td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+            </tr>
+            <tr data-key="otherExpenses">
+              <td>Other Expenses (% of Rev)</td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+            </tr>
+            <tr data-key="depreciation">
+              <td>Depreciation Rate (% of Net Block)</td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+            </tr>
+            <tr data-key="taxRate">
+              <td>Tax Rate (% of PBT)</td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">%</span></div></td>
+            </tr>
+            </tbody>
+          </table>
+
+          <div class="assumptions-subtitle">Working Capital Drivers</div>
+          <table class="assumptions-table" id="wcAssumptions">
+            <thead>
+            <tr>
+              <th>Driver</th>
+              <th>FY26E</th>
+              <th>FY27F</th>
+              <th>FY28F</th>
+              <th>FY29F</th>
+              <th>FY30F</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr data-key="receivableDays">
+              <td>Receivable Days</td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+            </tr>
+            <tr data-key="inventoryDays">
+              <td>Inventory Days</td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+            </tr>
+            <tr data-key="payableDays">
+              <td>Payable Days</td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+              <td><div class="assumption-input-wrap"><input class="assumption-input" /><span class="input-suffix">Days</span></div></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="assumptions-card">
+          <div class="assumptions-title">Global Valuation Parameters</div>
+          <div class="assumptions-caption">Used for DCF valuation, terminal value and capex planning.</div>
+
+          <div class="valuation-row">
+            <div class="valuation-item">
+              <div class="valuation-item-label">
+                <span class="valuation-name">WACC (Discount Rate)</span>
+                <span id="waccValue" class="valuation-value">12%</span>
+              </div>
+              <input type="range" id="waccSlider" min="6" max="18" step="0.5" value="12" />
+            </div>
+
+            <div class="valuation-item">
+              <div class="valuation-item-label">
+                <span class="valuation-name">Terminal Growth Rate</span>
+                <span id="tgrValue" class="valuation-value">5%</span>
+              </div>
+              <input type="range" id="tgrSlider" min="0" max="8" step="0.25" value="5" />
+            </div>
+
+            <div class="valuation-item">
+              <div class="valuation-item-label">
+                <span class="valuation-name">Capex (% of Revenue)</span>
+                <span id="capexValue" class="valuation-value">6%</span>
+              </div>
+              <input type="range" id="capexSlider" min="2" max="12" step="0.5" value="6" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <!-- ===== PROFIT & LOSS ===== -->
+<section id="pl-section" class="section">
+  <div class="assumptions-card">
+<div class="pl-header">
+  <div class="assumptions-title">Profit & Loss Statement</div>
+
+  <div class="pl-toggle">
+    <button class="pl-btn active" onclick="showActualPL()">Actual Values</button>
+    <button class="pl-btn" onclick="showAssumptionPL()">Assumptions</button>
+
+
+  </div>
+</div>
+    
+    <div class="assumptions-caption">
+      Consolidated view of Revenue, Cost Structure and Profitability across selected financial years.
+    </div>
+    <div id="scenarioSection" class="scenario-banner hidden">
+  <div class="scenario-left">
+    <div class="scenario-title">
+      Current Scenario: <strong class="bear">Bear Case</strong>
+    </div>
+    <div class="scenario-note">
+      Editing any assumption will automatically switch the scenario to <strong>Custom</strong>.
+    </div>
+  </div>
+
+  <div class="scenario-actions">
+    <button class="scenario-btn active" onclick="setScenario('bear')">BEAR</button>
+    <button class="scenario-btn" onclick="setScenario('base')">BASE</button>
+    <button class="scenario-btn" onclick="setScenario('bull')">BULL</button>
+
+  </div>
+</div>
+
+
+    <div style="overflow:auto; margin-top:10px;">
+      <table class="assumptions-table pl-table" style="width:100%;">
+        <thead>
+  <tr>
+    <th style="text-align:left;">Particulars</th>
+
+    <!-- ACTUAL YEARS -->
+    <th class="pl-actual">FY21-22</th>
+    <th class="pl-actual">FY22-23</th>
+    <th class="pl-actual">FY23-24</th>
+    <th class="pl-actual">FY24-25</th>
+    <th class="pl-actual">FY25-26</th>
+
+    <!-- ASSUMPTION YEARS -->
+    <th class="pl-assumption hidden">FY26E</th>
+    <th class="pl-assumption hidden">FY27F</th>
+    <th class="pl-assumption hidden">FY28F</th>
+    <th class="pl-assumption hidden">FY29F</th>
+    <th class="pl-assumption hidden">FY30F</th>
+  </tr>
+</thead>
+
+
+<tbody>
+
+<!-- ================= REVENUE ================= -->
+<tr>
+  <td><strong>Total Revenue</strong></td>
+
+  <td class="pl-actual">₹15.86 Cr</td>
+  <td class="pl-actual">₹13.13 Cr</td>
+  <td class="pl-actual">₹18.10 Cr</td>
+  <td class="pl-actual">₹40.11 Cr</td>
+  <td class="pl-actual">₹18.35 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="₹22.00 Cr" data-base="₹25.50 Cr" data-bull="₹29.80 Cr">₹22.00 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹25.50 Cr" data-base="₹29.80 Cr" data-bull="₹33.40 Cr">₹25.50 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹29.80 Cr" data-base="₹33.40 Cr" data-bull="₹37.10 Cr">₹29.80 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹33.40 Cr" data-base="₹37.10 Cr" data-bull="₹41.50 Cr">₹33.40 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹37.10 Cr" data-base="₹41.50 Cr" data-bull="₹46.00 Cr">₹37.10 Cr</td>
+</tr>
+
+<!-- ================= COGS ================= -->
+<tr class="hover-parent">
+  <td><strong>COGS</strong></td>
+
+  <td class="pl-actual">₹13.07 Cr</td>
+  <td class="pl-actual">₹10.26 Cr</td>
+  <td class="pl-actual">₹13.07 Cr</td>
+  <td class="pl-actual">₹32.07 Cr</td>
+  <td class="pl-actual">₹14.65 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="₹15.80 Cr" data-base="₹18.40 Cr" data-bull="₹21.20 Cr">₹15.80 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹18.40 Cr" data-base="₹21.20 Cr" data-bull="₹24.60 Cr">₹18.40 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹21.20 Cr" data-base="₹24.60 Cr" data-bull="₹27.90 Cr">₹21.20 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹24.60 Cr" data-base="₹27.90 Cr" data-bull="₹31.80 Cr">₹24.60 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹27.90 Cr" data-base="₹31.80 Cr" data-bull="₹36.00 Cr">₹27.90 Cr</td>
+</tr>
+
+<tr class="hover-child">
+  <td style="padding-left:30px;">Cost of Raw Material Consumed</td>
+
+  <td class="pl-actual">₹13.29 Cr</td>
+  <td class="pl-actual">₹11.13 Cr</td>
+  <td class="pl-actual">₹18.01 Cr</td>
+  <td class="pl-actual">₹32.53 Cr</td>
+  <td class="pl-actual">₹14.82 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="₹16.20 Cr" data-base="₹19.00 Cr" data-bull="₹22.10 Cr">₹16.20 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹19.00 Cr" data-base="₹22.10 Cr" data-bull="₹25.40 Cr">₹19.00 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹22.10 Cr" data-base="₹25.40 Cr" data-bull="₹28.60 Cr">₹22.10 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹25.40 Cr" data-base="₹28.60 Cr" data-bull="₹32.50 Cr">₹25.40 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹28.60 Cr" data-base="₹32.50 Cr" data-bull="₹36.80 Cr">₹28.60 Cr</td>
+</tr>
+
+<tr class="hover-child">
+  <td style="padding-left:30px;">Changes in Inventory</td>
+
+  <td class="pl-actual">-₹0.19 Cr</td>
+  <td class="pl-actual">-₹0.66 Cr</td>
+  <td class="pl-actual">-₹4.84 Cr</td>
+  <td class="pl-actual">-₹0.33 Cr</td>
+  <td class="pl-actual">-₹17.12 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="-₹0.30 Cr" data-base="-₹0.40 Cr" data-bull="-₹0.50 Cr">-₹0.30 Cr</td>
+  <td class="pl-assumption hidden" data-bear="-₹0.40 Cr" data-base="-₹0.50 Cr" data-bull="-₹0.60 Cr">-₹0.40 Cr</td>
+  <td class="pl-assumption hidden" data-bear="-₹0.50 Cr" data-base="-₹0.60 Cr" data-bull="-₹0.70 Cr">-₹0.50 Cr</td>
+  <td class="pl-assumption hidden" data-bear="-₹0.60 Cr" data-base="-₹0.70 Cr" data-bull="-₹0.80 Cr">-₹0.60 Cr</td>
+  <td class="pl-assumption hidden" data-bear="-₹0.70 Cr" data-base="-₹0.80 Cr" data-bull="-₹0.90 Cr">-₹0.70 Cr</td>
+</tr>
+
+<!-- ================= GROSS PROFIT ================= -->
+<tr>
+  <td><strong>Gross Profit</strong></td>
+
+  <td class="pl-actual"><strong>₹2.76 Cr</strong></td>
+  <td class="pl-actual"><strong>₹2.67 Cr</strong></td>
+  <td class="pl-actual"><strong>₹4.94 Cr</strong></td>
+  <td class="pl-actual"><strong>₹7.91 Cr</strong></td>
+  <td class="pl-actual"><strong>₹3.69 Cr</strong></td>
+
+  <td class="pl-assumption hidden" data-bear="₹6.20 Cr" data-base="₹7.10 Cr" data-bull="₹8.60 Cr"><strong>₹6.20 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹7.10 Cr" data-base="₹8.60 Cr" data-bull="₹10.20 Cr"><strong>₹7.10 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹8.60 Cr" data-base="₹10.20 Cr" data-bull="₹12.10 Cr"><strong>₹8.60 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹8.80 Cr" data-base="₹10.50 Cr" data-bull="₹12.80 Cr"><strong>₹8.80 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹9.20 Cr" data-base="₹11.20 Cr" data-bull="₹13.90 Cr"><strong>₹9.20 Cr</strong></td>
+</tr>
+
+<!-- ================= INDIRECT EXPENSES ================= -->
+<tr class="hover-parent">
+  <td><strong>Indirect Expenses</strong></td>
+
+  <td class="pl-actual">₹2.48 Cr</td>
+  <td class="pl-actual">₹4.76 Cr</td>
+  <td class="pl-actual">₹1.84 Cr</td>
+  <td class="pl-actual">₹1.87 Cr</td>
+  <td class="pl-actual">₹1.86 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="₹2.10 Cr" data-base="₹2.30 Cr" data-bull="₹2.60 Cr">₹2.10 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹2.30 Cr" data-base="₹2.60 Cr" data-bull="₹2.90 Cr">₹2.30 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹2.60 Cr" data-base="₹2.90 Cr" data-bull="₹3.20 Cr">₹2.60 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹2.90 Cr" data-base="₹3.20 Cr" data-bull="₹3.60 Cr">₹2.90 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹3.20 Cr" data-base="₹3.60 Cr" data-bull="₹4.00 Cr">₹3.20 Cr</td>
+</tr>
+
+<tr class="hover-child">
+  <td style="padding-left:30px;">Employee Benefit Expenses</td>
+
+  <td class="pl-actual">₹1.06 Cr</td>
+  <td class="pl-actual">₹1.44 Cr</td>
+  <td class="pl-actual">₹1.01 Cr</td>
+  <td class="pl-actual">₹0.90 Cr</td>
+  <td class="pl-actual">₹0.92 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="₹1.10 Cr" data-base="₹1.25 Cr" data-bull="₹1.40 Cr">₹1.10 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.25 Cr" data-base="₹1.40 Cr" data-bull="₹1.55 Cr">₹1.25 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.40 Cr" data-base="₹1.55 Cr" data-bull="₹1.70 Cr">₹1.40 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.55 Cr" data-base="₹1.70 Cr" data-bull="₹1.90 Cr">₹1.55 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.70 Cr" data-base="₹1.90 Cr" data-bull="₹2.10 Cr">₹1.70 Cr</td>
+</tr>
+
+<tr class="hover-child">
+  <td style="padding-left:30px;">Other Expenses</td>
+
+  <td class="pl-actual">₹1.42 Cr</td>
+  <td class="pl-actual">₹3.32 Cr</td>
+  <td class="pl-actual">₹0.83 Cr</td>
+  <td class="pl-actual">₹0.97 Cr</td>
+  <td class="pl-actual">₹0.94 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="₹1.00 Cr" data-base="₹1.05 Cr" data-bull="₹1.20 Cr">₹1.00 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.05 Cr" data-base="₹1.20 Cr" data-bull="₹1.35 Cr">₹1.05 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.20 Cr" data-base="₹1.35 Cr" data-bull="₹1.50 Cr">₹1.20 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.35 Cr" data-base="₹1.50 Cr" data-bull="₹1.70 Cr">₹1.35 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.50 Cr" data-base="₹1.70 Cr" data-bull="₹1.90 Cr">₹1.50 Cr</td>
+</tr>
+
+<!-- ================= EBITDA ================= -->
+<tr>
+  <td>EBITDA</td>
+
+  <td class="pl-actual">₹0.09 Cr</td>
+  <td class="pl-actual">₹0.79 Cr</td>
+  <td class="pl-actual">₹3.09 Cr</td>
+  <td class="pl-actual">₹3.15 Cr</td>
+  <td class="pl-actual">₹7.42 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="₹3.20 Cr" data-base="₹4.80 Cr" data-bull="₹6.20 Cr">₹3.20 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹4.80 Cr" data-base="₹6.20 Cr" data-bull="₹7.80 Cr">₹4.80 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹6.20 Cr" data-base="₹7.80 Cr" data-bull="₹9.60 Cr">₹6.20 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹7.10 Cr" data-base="₹9.10 Cr" data-bull="₹11.20 Cr">₹7.10 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹8.40 Cr" data-base="₹10.80 Cr" data-bull="₹13.40 Cr">₹8.40 Cr</td>
+</tr>
+
+<!-- ================= DEPRECIATION ================= -->
+<tr>
+  <td>Depreciation</td>
+
+  <td class="pl-actual">₹0.27 Cr</td>
+  <td class="pl-actual">₹0.23 Cr</td>
+  <td class="pl-actual">₹0.20 Cr</td>
+  <td class="pl-actual">₹0.18 Cr</td>
+  <td class="pl-actual">₹0.00 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="₹0.22 Cr" data-base="₹0.24 Cr" data-bull="₹0.26 Cr">₹0.22 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹0.24 Cr" data-base="₹0.26 Cr" data-bull="₹0.28 Cr">₹0.24 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹0.26 Cr" data-base="₹0.28 Cr" data-bull="₹0.30 Cr">₹0.26 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹0.28 Cr" data-base="₹0.30 Cr" data-bull="₹0.32 Cr">₹0.28 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹0.30 Cr" data-base="₹0.32 Cr" data-bull="₹0.35 Cr">₹0.30 Cr</td>
+</tr>
+
+<!-- ================= INTEREST ================= -->
+<tr>
+  <td>Interest Cost</td>
+
+  <td class="pl-actual">₹0.38 Cr</td>
+  <td class="pl-actual">₹6.33 Cr</td>
+  <td class="pl-actual">₹6.96 Cr</td>
+  <td class="pl-actual">₹7.40 Cr</td>
+  <td class="pl-actual">₹0.57 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="₹0.80 Cr" data-base="₹0.85 Cr" data-bull="₹0.90 Cr">₹0.80 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹0.85 Cr" data-base="₹0.90 Cr" data-bull="₹0.95 Cr">₹0.85 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹0.90 Cr" data-base="₹0.95 Cr" data-bull="₹1.00 Cr">₹0.90 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹0.95 Cr" data-base="₹1.00 Cr" data-bull="₹1.05 Cr">₹0.95 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.00 Cr" data-base="₹1.05 Cr" data-bull="₹1.10 Cr">₹1.00 Cr</td>
+</tr>
+
+<!-- ================= PBT ================= -->
+<tr>
+  <td><strong>Profit Before Tax (PBT)</strong></td>
+
+  <td class="pl-actual"><strong>₹0.05 Cr</strong></td>
+  <td class="pl-actual"><strong>-₹0.07 Cr</strong></td>
+  <td class="pl-actual"><strong>₹2.19 Cr</strong></td>
+  <td class="pl-actual"><strong>₹2.22 Cr</strong></td>
+  <td class="pl-actual"><strong>₹5.98 Cr</strong></td>
+
+  <td class="pl-assumption hidden" data-bear="₹4.10 Cr" data-base="₹5.80 Cr" data-bull="₹7.20 Cr"><strong>₹4.10 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹5.80 Cr" data-base="₹7.20 Cr" data-bull="₹8.90 Cr"><strong>₹5.80 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹7.20 Cr" data-base="₹8.90 Cr" data-bull="₹10.80 Cr"><strong>₹7.20 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹8.00 Cr" data-base="₹10.00 Cr" data-bull="₹12.20 Cr"><strong>₹8.00 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹9.30 Cr" data-base="₹11.80 Cr" data-bull="₹14.50 Cr"><strong>₹9.30 Cr</strong></td>
+</tr>
+
+<!-- ================= TAX ================= -->
+<tr>
+  <td>Tax Expense</td>
+
+  <td class="pl-actual">₹0.03 Cr</td>
+  <td class="pl-actual">₹0.02 Cr</td>
+  <td class="pl-actual">₹0.66 Cr</td>
+  <td class="pl-actual">₹0.67 Cr</td>
+  <td class="pl-actual">₹0.00 Cr</td>
+
+  <td class="pl-assumption hidden" data-bear="₹1.10 Cr" data-base="₹1.50 Cr" data-bull="₹1.80 Cr">₹1.10 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.50 Cr" data-base="₹1.80 Cr" data-bull="₹2.10 Cr">₹1.50 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹1.80 Cr" data-base="₹2.10 Cr" data-bull="₹2.40 Cr">₹1.80 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹2.10 Cr" data-base="₹2.40 Cr" data-bull="₹2.80 Cr">₹2.10 Cr</td>
+  <td class="pl-assumption hidden" data-bear="₹2.40 Cr" data-base="₹2.80 Cr" data-bull="₹3.20 Cr">₹2.40 Cr</td>
+</tr>
+
+<!-- ================= PAT ================= -->
+<tr>
+  <td><strong>Profit After Tax (PAT)</strong></td>
+
+  <td class="pl-actual"><strong>₹0.02 Cr</strong></td>
+  <td class="pl-actual"><strong>-₹0.09 Cr</strong></td>
+  <td class="pl-actual"><strong>₹1.53 Cr</strong></td>
+  <td class="pl-actual"><strong>₹1.55 Cr</strong></td>
+  <td class="pl-actual"><strong>₹4.18 Cr</strong></td>
+
+  <td class="pl-assumption hidden" data-bear="₹3.00 Cr" data-base="₹4.20 Cr" data-bull="₹5.40 Cr"><strong>₹3.00 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹4.20 Cr" data-base="₹5.40 Cr" data-bull="₹6.90 Cr"><strong>₹4.20 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹5.40 Cr" data-base="₹6.90 Cr" data-bull="₹8.60 Cr"><strong>₹5.40 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹6.30 Cr" data-base="₹8.10 Cr" data-bull="₹10.10 Cr"><strong>₹6.30 Cr</strong></td>
+  <td class="pl-assumption hidden" data-bear="₹7.10 Cr" data-base="₹9.40 Cr" data-bull="₹11.90 Cr"><strong>₹7.10 Cr</strong></td>
+</tr>
+
+</tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:12px; font-size:12px; color:var(--text-muted)">
+      * All values are in ₹ Crores • Data synced with Dashboard & Assumptions • Auto-update version available
+    </div>
+  </div>
+</section>
+
+
+      <!-- ===== BALANCE SHEET WITH EXCEL DOWNLOAD ===== -->
+<section id="bs-section" class="section">
+  <div class="assumptions-card">
+    <div class="assumptions-title">Balance Sheet</div>
+    <div class="assumptions-caption">
+      Consolidated view of Assets, Liabilities & Shareholder’s Equity across financial years.
+    </div>
+
+    <div style="overflow:auto; margin-top:10px;">
+      <table class="assumptions-table bs-table" style="width:100%;">
+
+        <thead>
+          <tr>
+            <th style="text-align:left;">Particulars</th>
+            <th>FY21-22</th>
+            <th>FY22-23</th>
+            <th>FY23-24</th>
+            <th>FY24-25</th>
+            <th>FY25-26</th>
+          </tr>
+        </thead>
+
+<tbody>
+
+<!-- ASSETS -->
+<tr class="bs-assets-header">
+  <td colspan="6">ASSETS</td>
+</tr>
+
+
+<tr>
+  <td><strong>Non-Current Assets</strong></td>
+  </tr>
+
+
+  <tr class="hover-parent">
+  <td><strong>Fixed Assets</strong></td>
+  <td>₹1.71 Cr</td>
+  <td>₹1.48 Cr</td>
+  <td>₹1.28 Cr</td>
+  <td>₹5.61 Cr</td>
+  <td>₹13.50 Cr</td>
+
+</tr>
+
+
+
+
+<!-- EXPANDING ROWS: Will show only on hover -->
+<tr class="hover-child">
+  <td style="padding-left:30px;"> Tangible Asset</td>
+  <td>₹1.71 Cr</td>
+  <td>₹1.48 Cr</td>
+  <td>₹1.28 Cr</td>
+  <td>₹1.11 Cr</td>
+  <td>₹9.00 Cr</td>
+</tr>
+
+<tr class="hover-child">
+  <td style="padding-left:30px;">Intangible Asset</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>₹4.50 Cr</td>
+  <td>₹4.50 Cr</td>
+</tr>
+
+  <tr>
+  <td>Investment</td>
+  <td>₹5.72 Cr</td>
+  <td>₹5.72 Cr</td>
+  <td>₹5.72 Cr</td>
+  <td>₹5.72 Cr</td>
+  <td>₹5.72 Cr</td>
+  </tr>
+
+
+
+
+ 
+<tr>
+  <td><strong>Current Assets</strong></td>
+</tr>
+
+<tr>
+  <td>Current Investments</td>
+  <td>₹7.95 Cr</td>
+  <td>₹16.45 Cr</td>
+  <td>₹1.54 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+</tr>
+
+<tr>
+  <td>Inventories</td>
+  <td>₹3.09 Cr</td>
+  <td>₹4.61 Cr</td>
+  <td>₹20.68 Cr</td>
+  <td>₹21.80 Cr</td>
+  <td>₹25.19 Cr</td>
+</tr>
+
+<tr>
+  <td>Trade Receivables</td>
+  <td>₹0.21 Cr</td>
+  <td>₹0.25 Cr</td>
+  <td>₹5.52 Cr</td>
+  <td>₹9.79 Cr</td>
+  <td>₹9.80 Cr</td>
+</tr>
+
+<tr>
+  <td>Cash & Cash Equivalents</td>
+  <td>₹1.84 Cr</td>
+  <td>₹1.93 Cr</td>
+  <td>₹0.23 Cr</td>
+  <td>₹3.28 Cr</td>
+  <td>₹5.37 Cr</td>
+</tr>
+
+<tr>
+  <td>Other Current Assets</td>
+  <td>₹0.27 Cr</td>
+  <td>₹0.27 Cr</td>
+  <td>₹0.22 Cr</td>
+  <td>₹0.49 Cr</td>
+  <td>₹0.49 Cr</td>
+</tr>
+
+
+<tr>
+  <td>Short-term Loans & Advances</td>
+  <td>₹0.03 Cr</td>
+  <td>₹0.03 Cr</td>
+  <td>₹3.23 Cr</td>
+  <td>₹2.14 Cr</td>
+  <td>₹2.72 Cr</td>
+</tr>
+
+
+<tr>
+  <td>Other Current Assets</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.27 Cr</td>
+  <td>₹0.49 Cr</td>
+  <td>₹0.50 Cr</td>
+</tr>
+
+
+
+<tr class="bs-assets-total">
+  <td><strong>Total Current Assets</strong></td>
+  <td><strong>₹20.54 Cr</strong></td>
+  <td><strong>₹30.46 Cr</strong></td>
+  <td><strong>₹38.47 Cr</strong></td>
+  <td><strong>₹48.82 Cr</strong></td>
+  <td><strong>₹62.79 Cr</strong></td>
+</tr>
+
+
+<!-- LIABILITIES -->
+<tr>
+  <td><strong>Equity & Liabilities</strong></td>
+</tr>
+
+<tr>
+  <td>Share Capital</td>
+  <td>₹5.83 Cr</td>
+  <td>₹6.23 Cr</td>
+  <td>₹8.05 Cr</td>
+  <td>₹15.27 Cr</td>
+  <td>₹15.27 Cr</td>
+</tr>
+
+<tr>
+  <td>Reserves & Surplus</td>
+  <td>₹3.35 Cr</td>
+  <td>₹3.46 Cr</td>
+  <td>₹9.10 Cr</td>
+  <td>₹18.81 Cr</td>
+  <td>₹23.28 Cr</td>
+</tr>
+
+<tr>
+  <td>Share Application Money (Pending)</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.94 Cr</td>
+  <td>₹0.00 Cr</td>
+</tr>
+
+
+<tr>
+  <td><strong>Long-term Borrowings</strong></td>
+</tr>
+
+
+
+<tr>
+  <td>Borrowings</td>
+  <td>₹0.68 Cr</td>
+  <td>₹0.80 Cr</td>
+  <td>₹5.35 Cr</td>
+  <td>₹0.69 Cr</td>
+  <td>₹6.69 Cr</td>
+</tr>
+
+<tr>
+  <td>Deferred Tax Liability</td>
+  <td>₹0.10 Cr</td>
+  <td>₹0.09 Cr</td>
+  <td>₹0.06 Cr</td>
+  <td>₹0.05 Cr</td>
+  <td>₹0.06 Cr</td>
+</tr>
+
+
+
+<tr>
+  <td><strong>Current Liabilities</strong></td>
+</tr>
+
+
+<tr>
+  <td>Short-term Borrowings</td>
+  <td>₹3.50 Cr</td>
+  <td>₹4.15 Cr</td>
+  <td>₹5.22 Cr</td>
+  <td>₹5.83 Cr</td>
+  <td>₹9.35 Cr</td>
+</tr>
+
+
+<tr>
+  <td>Trade Payables</td>
+  <td>₹5.38 Cr</td>
+  <td>₹13.13 Cr</td>
+  <td>₹8.84 Cr</td>
+  <td>₹5.51 Cr</td>
+  <td>₹5.36 Cr</td>
+</tr>
+
+
+<tr>
+  <td>Trade Payables</td>
+  <td>₹5.38 Cr</td>
+  <td>₹13.13 Cr</td>
+  <td>₹8.84 Cr</td>
+  <td>₹5.51 Cr</td>
+  <td>₹5.36 Cr</td>
+</tr>
+
+
+<tr>
+  <td>Other Current Liabilities</td>
+  <td>₹1.61 Cr</td>
+  <td>₹2.46 Cr</td>
+  <td>₹0.96 Cr</td>
+  <td>₹1.71 Cr</td>
+  <td>₹2.78 Cr</td>
+</tr>
+
+
+
+<tr>
+  <td>Short-term Provisions</td>
+  <td>₹0.09 Cr</td>
+  <td>₹0.15 Cr</td>
+  <td>₹0.90 Cr</td>
+  <td>0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+</tr>
+
+
+<tr class="bs-equity-total">
+  <td><strong>Total Equity & Liabilities</strong></td>
+  <td><strong>₹20.54 Cr</strong></td>
+  <td><strong>₹30.46 Cr</strong></td>
+  <td><strong>₹38.47 Cr</strong></td>
+  <td><strong>₹48.82 Cr</strong></td>
+  <td><strong>₹62.79 Cr</strong></td>
+</tr>
+
+</tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:12px; font-size:12px; color:var(--text-muted)">
+      * All values are in ₹ Crores • Based on audited & forecasted Balance Sheet structure
+    </div>
+  </div>
+</section>
+
+<script>
+function loadBalanceSheet() {
+
+  // Since the Excel file is placed in the SAME folder as index.html:
+  const rawFile = "Sorich_Dashboard_Clean.xlsx";
+
+  // Generate a Google Docs Viewer link that will open the Excel inside the iframe
+  const viewerURL =
+    "https://docs.google.com/gview?embedded=true&url=" +
+    window.location.origin +
+    "/" +
+    rawFile;
+
+  // Set iframe src to show Excel
+  document.getElementById("balanceSheetViewer").src = viewerURL;
+
+  // Auto-switch to Balance Sheet tab
+  document.querySelector('.tab[data-target="bs-section"]').click();
+}
+</script>
+
+
+    
+<section id="cf-section" class="section">
+  <div class="assumptions-card">
+    <div class="assumptions-title">Cash Flow Statement</div>
+    <div class="assumptions-caption">
+      Consolidated Operating, Investing & Financing cash flows across financial years.
+    </div>
+
+    <div style="overflow:auto; margin-top:10px;">
+      <table class="assumptions-table pl-table" style="width:100%;">
+
+        <thead>
+          <tr>
+            <th style="text-align:left;">Particulars</th>
+            <th>FY21-22</th>
+            <th>FY22-23</th>
+            <th>FY23-24</th>
+            <th>FY24-25</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+  <!-- Operating Cash Flow (CFO) -->
+  <tr style="background:#eef4ff; font-weight:600;">
+    <td>Operating Cash Flow (CFO)</td>
+    <td>₹3.37 Cr</td>
+    <td>-₹0.69 Cr</td>
+    <td>-₹0.05 Cr</td>
+    <td>-₹7.54 Cr</td>
+  </tr>
+
+  <tr>
+    <td>Net Profit Before Tax</td>
+    <td>₹0.05 Cr</td>
+    <td>-₹0.07 Cr</td>
+    <td>₹2.19 Cr</td>
+    <td>₹2.22 Cr</td>
+  </tr>
+
+  <tr>
+    <td>Depreciation</td>
+    <td>₹0.28 Cr</td>
+    <td>₹0.24 Cr</td>
+    <td>₹0.21 Cr</td>
+    <td>₹0.18 Cr</td>
+  </tr>
+
+  <tr class="hover-parent">
+    <td><strong>Interest Cost (Net)</strong></td>
+    <td>₹0.57 Cr</td>
+    <td>₹0.63 Cr</td>
+    <td>₹0.69 Cr</td>
+    <td>₹0.74 Cr</td>
+  </tr>
+
+<!-- EXPANDING ROWS: Will show only on hover -->
+<tr class="hover-child">
+  <td style="padding-left:30px;"> Less: Interest Income</td>
+  <td>₹0.03 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.10 Cr</td>
+</tr>
+
+
+<tr class="wc-parent">
+  <td><strong>Change in Working Capital</strong></td>
+  <td>₹2.49 Cr</td>
+  <td>-₹1.47 Cr</td>
+  <td>-₹2.46 Cr</td>
+  <td>-₹8.68 Cr</td>
+</tr>
+
+<tr class="wc-child">
+  <td style="padding-left:30px;">(Increase)/Decrease in Inventories</td>
+  <td>-₹1.44 Cr</td>
+  <td>-₹8.50 Cr</td>
+  <td>-₹4.23 Cr</td>
+  <td>-₹1.11 Cr</td>
+</tr>
+
+<tr class="wc-child">
+  <td style="padding-left:30px;">(Increase)/Decrease in Trade receivables</td>
+  <td>₹1.17 Cr</td>
+  <td>-₹1.53 Cr</td>
+  <td>-₹0.91 Cr</td>
+  <td>-₹4.28 Cr</td>
+</tr>
+
+<tr class="wc-child">
+  <td style="padding-left:30px;">(Increase)/Decrease in Other non-current assets</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>-₹1.07 Cr</td>
+  <td>-₹0.27 Cr</td>
+</tr>
+
+<tr class="wc-child">
+  <td style="padding-left:30px;">(Increase)/Decrease in Long-term loans & advances</td>
+  <td>₹0.50 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.00 Cr</td>
+</tr>
+
+<tr class="wc-child">
+  <td style="padding-left:30px;">(Increase)/Decrease in Short-term loans & advances</td>
+  <td>-₹1.06 Cr</td>
+  <td>-₹0.09 Cr</td>
+  <td>-₹1.30 Cr</td>
+  <td>₹0.43 Cr</td>
+</tr>
+
+<tr class="wc-child">
+  <td style="padding-left:30px;">Increase/(Decrease) in Trade payables</td>
+  <td>₹1.79 Cr</td>
+  <td>₹7.75 Cr</td>
+  <td>₹4.29 Cr</td>
+  <td>-₹3.32 Cr</td>
+</tr>
+
+<tr class="wc-child">
+  <td style="padding-left:30px;">Increase/(Decrease) in Other current liabilities</td>
+  <td>₹1.57 Cr</td>
+  <td>₹0.87 Cr</td>
+  <td>₹1.50 Cr</td>
+  <td>₹0.14 Cr</td>
+</tr>
+
+<tr class="wc-child">
+  <td style="padding-left:30px;">Increase/(Decrease) in Short-term provisions</td>
+  <td>-₹0.04 Cr</td>
+  <td>₹0.06 Cr</td>
+  <td>-₹0.75 Cr</td>
+  <td>-₹0.26 Cr</td>
+</tr>
+
+  <tr>
+    <td>Adjustment for taxes</td>
+    <td>-₹0.03 Cr</td>
+    <td>-₹0.03 Cr</td>
+    <td>-₹0.69 Cr</td>
+    <td>-₹0.02 Cr</td>
+  </tr>
+
+
+
+  <!-- Investing Cash Flow (CFI) -->
+  <tr style="background:#eef4ff; font-weight:600;">
+    <td>Investing Cash Flow (CFI)</td>
+    <td>₹0.03 Cr</td>
+    <td>₹0.00 Cr</td>
+    <td>-₹0.01 Cr</td>
+    <td>₹0.10 Cr</td>
+  </tr>
+
+  <tr>
+    <td>Purchase/Sale of Fixed assets</td>
+    <td>₹0.00 Cr</td>
+    <td>₹0.00 Cr</td>
+    <td>-₹0.01 Cr</td>
+    <td>₹0.00 Cr</td>
+  </tr>
+
+  <tr>
+    <td>Interest Income</td>
+    <td>₹0.03 Cr</td>
+    <td>₹0.00 Cr</td>
+    <td>₹0.00 Cr</td>
+    <td>₹0.10 Cr</td>
+  </tr>
+
+  <!-- Financing Cash Flow (CFF) -->
+  <tr style="background:#eef4ff; font-weight:600;">
+    <td>Financing Cash Flow (CFF)</td>
+    <td>-₹3.30 Cr</td>
+    <td>₹0.73 Cr</td>
+    <td>₹0.05 Cr</td>
+    <td>₹10.59 Cr</td>
+  </tr>
+
+
+  <tr class="hover-parent">
+    <td><strong>Borrowings (Net Movement)</strong></td>
+    <td>-₹2.72 Cr</td>
+    <td>₹0.77 Cr</td>
+    <td>-₹5.19 Cr</td>
+    <td>-₹4.05 Cr</td>
+  </tr>
+
+
+  <!-- EXPANDING ROWS: Will show only on hover -->
+<tr class="hover-child">
+  <td style="padding-left:30px;">Proceeds from / Repayment of long term borrowings</td>
+  <td>-₹0.88 Cr</td>
+  <td>₹0.11 Cr</td>
+  <td>-₹4.55 Cr</td>
+  <td>-₹4.66 Cr</td>
+</tr>
+
+  <!-- EXPANDING ROWS: Will show only on hover -->
+<tr class="hover-child">
+  <td style="padding-left:30px;">Proceeds from / Repayment of short term borrowings</td>
+  <td>-₹1.85 Cr</td>
+  <td>₹0.65 Cr</td>
+  <td>-₹0.63 Cr</td>
+  <td>-₹0.61 Cr</td>
+</tr>
+
+  <tr>
+    <td>Interest Paid</td>
+    <td>-₹0.57 Cr</td>
+    <td>-₹0.63 Cr</td>
+    <td>-₹0.69 Cr</td>
+    <td>-₹0.74 Cr</td>
+  </tr>
+
+  <tr class="hover-parent">
+    <td>Proceeds from equity shares</td>
+    <td>₹0.00 Cr</td>
+    <td>₹0.60 Cr</td>
+    <td>₹5.93 Cr</td>
+    <td>₹15.38 Cr</td>
+  </tr>
+
+
+    <!-- EXPANDING ROWS: Will show only on hover -->
+<tr class="hover-child">
+  <td style="padding-left:30px;">Proceeds from issue of equity shares</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.40 Cr</td>
+  <td>₹1.82 Cr</td>
+  <td>₹7.22 Cr</td>
+</tr>
+
+
+    <!-- EXPANDING ROWS: Will show only on hover -->
+<tr class="hover-child">
+  <td style="padding-left:30px;">Proceeds from premium on issue of equity shares</td>
+  <td>₹0.00 Cr</td>
+  <td>₹0.20 Cr</td>
+  <td>₹4.11 Cr</td>
+  <td>₹8.16 Cr</td>
+</tr>
+
+
+
+  <!-- Net Cash Flow -->
+  <tr style="background:#eef4ff; font-weight:600;">
+    <td>Net Cash Flow</td>
+    <td>₹0.10 Cr</td>
+    <td>₹0.04 Cr</td>
+    <td>-₹0.02 Cr</td>
+    <td>₹3.14 Cr</td>
+  </tr>
+
+    <tr>
+    <td><strong>Opening Cash and Cash Equivalents</strong></td>
+    <td><strong>₹0.14 Cr</strong></td>
+    <td><strong>₹0.00 Cr</strong></td>
+    <td><strong>₹0.00 Cr</strong></td>
+    <td><strong>₹0.00 Cr</strong></td>
+  </tr>
+
+
+
+  <tr>
+    <td><strong>Closing Cash Balance</strong></td>
+    <td><strong>₹0.00 Cr</strong></td>
+    <td><strong>₹0.00 Cr</strong></td>
+    <td><strong>₹0.00 Cr</strong></td>
+    <td><strong>₹0.00 Cr</strong></td>
+  </tr>
+
+</tbody>
+
+      </table>
+    </div>
+
+    <div style="margin-top:12px; font-size:12px; color:var(--text-muted)">
+      * All values are in ₹ Crores • Cash Flow values follow Ind AS format • Integrates with forecasts & WC assumptions
+    </div>
+  </div>
+</section>
+
+
+    </main>
+  </div>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    /* ========== THEME TOGGLE ========== */
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    function setTheme(mode) {
+      root.setAttribute("data-theme", mode);
+      if (mode === "dark") {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "DARK";
+      } else {
+        themeIcon.textContent = "🌞";
+        themeLabel.textContent = "LIGHT";
+      }
+      try {
+        localStorage.setItem("sorichTheme", mode);
+      } catch (e) {}
+    }
+
+    // Initial theme from localStorage or system
+    (function initTheme() {
+      let stored;
+      try {
+        stored = localStorage.getItem("sorichTheme");
+      } catch (e) {}
+      if (stored === "dark" || stored === "light") {
+        setTheme(stored);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        setTheme("dark");
+      } else {
+        setTheme("light");
+      }
+    })();
+
+    themeToggle.addEventListener("click", () => {
+      const current = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      setTheme(current === "dark" ? "light" : "dark");
+    });
+
+    /* -------- TAB NAVIGATION -------- */
+    const tabButtons = document.querySelectorAll(".tab");
+    const sections = document.querySelectorAll(".section");
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const target = btn.dataset.target;
+        sections.forEach((sec) => {
+          if (sec.id === target) {
+            sec.classList.add("active");
+          } else {
+            sec.classList.remove("active");
+          }
+        });
+      });
+    });
+
+    /* -------- KPI COUNTERS -------- */
+    function animateCounters() {
+      const elems = document.querySelectorAll(".card-value[data-value]");
+      elems.forEach((el) => {
+        const target = parseFloat(el.getAttribute("data-value"));
+        if (isNaN(target)) return;
+
+        const duration = 900;
+        const startTime = performance.now();
+
+        function tick(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const value = (target * progress).toFixed(2);
+          el.textContent = "₹" + value;
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          }
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    /* ===== MASTER YEAR DATA FOR TOGGLE ===== */
+// 🔥 FIXED — consistent keys for all years
+const yearData = {
+  "FY21-22": { revenue:15.86, gp:17, ebitdaMargin:6,  patMargin:0,   ebitda:0.9, pat:0.02 },
+  "FY22-23": { revenue:13.13, gp:18, ebitdaMargin:5,  patMargin:1,   ebitda:0.79, pat:-0.09 },
+  "FY23-24": { revenue:18.10, gp:19, ebitdaMargin:6,  patMargin:3,   ebitda:3.09, pat:1.53 },
+  "FY24-25": { revenue:40.11, gp:21, ebitdaMargin:8,  patMargin:4,   ebitda:3.15, pat:1.55 },
+  "FY25-26": { revenue:18.35, gp:20, ebitdaMargin:7,  patMargin:5,   ebitda:1.21, pat:0.83}
+};
+
+/* ===== BALANCE SHEET RATIOS (REAL DATA) ===== */
+const ratioData = {
+  "FY21-22": {
+    current: 2.31,
+    debtors: 4.85,
+    creditors: 6.72
+  },
+  "FY22-23": {
+    current: 2.18,
+    debtors: 4.40,
+    creditors: 6.10
+  },
+  "FY23-24": {
+    current: 2.62,
+    debtors: 5.95,
+    creditors: 7.85
+  },
+  "FY24-25": {
+    current: 2.74,
+    debtors: 5.32,
+    creditors: 7.48
+  },
+  "FY25-26": {
+    current: 2.49,
+    debtors: 5.12,
+    creditors: 7.10
+  }
+};
+
+
+    /* -------- DASHBOARD CHARTS -------- */
+
+    // Soft shadow plugin for charts
+    const shadowPlugin = {
+      id: "shadowPlugin",
+      beforeDatasetsDraw(chart) {
+        const { ctx } = chart;
+        ctx.save();
+        ctx.shadowColor = "rgba(15,23,42,0.25)";
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 8;
+      },
+      afterDatasetsDraw(chart) {
+        chart.ctx.restore();
+      }
+    };
+
+    Chart.register(shadowPlugin);
+
+/* =========================================================
+   ✅ MARGIN / RATIO ANALYSIS — FINAL FIX (HIDDEN TAB SAFE)
+========================================================= */
+
+(() => {
+
+  /* -------- REAL RATIO DATA -------- */
+  const ratioData = {
+    "FY21-22": { current: 2.31, debtors: 4.85, creditors: 6.72 },
+    "FY22-23": { current: 2.18, debtors: 4.40, creditors: 6.10 },
+    "FY23-24": { current: 2.62, debtors: 5.95, creditors: 7.85 },
+    "FY24-25": { current: 2.74, debtors: 5.32, creditors: 7.48 },
+    "FY25-26": { current: 2.49, debtors: 5.12, creditors: 7.10 }
+  };
+
+  let marginChart = null;
+  let activeYear = "FY25-26";
+
+  /* -------- CREATE / RECREATE CHART -------- */
+  function renderMarginChart() {
+    const canvas = document.getElementById("marginChart");
+    if (!canvas) return;
+
+    // Destroy old chart (IMPORTANT)
+    if (marginChart) {
+      marginChart.destroy();
+      marginChart = null;
+    }
+
+    const ctx = canvas.getContext("2d");
+
+    marginChart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: [
+          "Current Ratio",
+          "Debtors Turnover Ratio",
+          "Creditors Turnover Ratio"
+        ],
+        datasets: [{
+          data: [
+            ratioData[activeYear].current,
+            ratioData[activeYear].debtors,
+            ratioData[activeYear].creditors
+          ],
+          borderRadius: 16,
+          barThickness: 26,
+          backgroundColor: [
+            "rgba(79,70,229,0.92)",
+            "rgba(16,185,129,0.92)",
+            "rgba(245,158,11,0.92)"
+          ],
+          borderSkipped: false
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#0F172A",
+            padding: 12,
+            displayColors: false,
+            callbacks: {
+              label: ctx => `Ratio: ${ctx.parsed.x.toFixed(2)}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            ticks: {
+              callback: v => Number(v).toFixed(2)
+            },
+            grid: {
+              color: "rgba(148,163,184,0.25)",
+              borderDash: [4, 4]
+            }
+          },
+          y: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  }
+
+  /* -------- YEAR BUTTON HANDLING -------- */
+  document.querySelectorAll(".year-toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeYear = btn.dataset.year;
+      if (marginChart) {
+        marginChart.data.datasets[0].data = [
+          ratioData[activeYear].current,
+          ratioData[activeYear].debtors,
+          ratioData[activeYear].creditors
+        ];
+        marginChart.update();
+      }
+    });
+  });
+
+  /* -------- TAB VISIBILITY HANDLING (CRITICAL FIX) -------- */
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.target;
+      if (target === "margins" || target === "overview") {
+        setTimeout(renderMarginChart, 50);
+      }
+    });
+  });
+
+  /* -------- INITIAL RENDER (DELAYED) -------- */
+  window.addEventListener("load", () => {
+    setTimeout(renderMarginChart, 100);
+  });
+
+})();
+
+    // Chart instance holders for year-toggling
+    let profitabilityChart;
+    let performanceChart;
+
+    // Profitability Trends (Curved Lines)
+    const pCtx = document.getElementById("profitabilityChart").getContext("2d");
+
+    function glowLine(ctx, color) {
+      const gradient = ctx.createLinearGradient(0, 0, 0, 250);
+      gradient.addColorStop(0, color);
+      gradient.addColorStop(1, "rgba(255,255,255,0.0)");
+      return gradient;
+    }
+
+    profitabilityChart = new Chart(pCtx, {
+      type: "line",
+      data: {
+        labels: ["FY21-22", "FY22-23", "FY23-24", "FY24-25", "FY25-26"],
+        datasets: [
+          {
+            label: "GP %",
+            data: [17, 20, 27, 20, 20],
+            tension: 0.45,
+            borderWidth: 3,
+            borderColor: glowLine(pCtx, "rgba(79,70,229,1)"),
+            pointBackgroundColor: "#4f46e5",
+            pointRadius: 4,
+            pointHoverRadius: 5,
+          },
+          {
+            label: "EBITDA %",
+            data: [6, 6, 17, 8, 7],
+            tension: 0.45,
+            borderWidth: 3,
+            borderColor: glowLine(pCtx, "rgba(236,72,153,1)"),
+            pointBackgroundColor: "#ec4899",
+            pointRadius: 4,
+            pointHoverRadius: 5,
+          },
+          {
+            label: "PAT %",
+            data: [0, -1, 8, 4, 5],
+            tension: 0.45,
+            borderWidth: 3,
+            borderColor: glowLine(pCtx, "rgba(245,158,11,1)"),
+            pointBackgroundColor: "#f59e0b",
+            pointRadius: 4,
+            pointHoverRadius: 5,
+          }
+        ]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              usePointStyle: true,
+              pointStyle: "circle",
+              font: { size: 11 }
+            }
+          },
+          tooltip: {
+            backgroundColor: "#1f2937",
+            padding: 10,
+            cornerRadius: 10,
+            callbacks: {
+              label: (t) => `${t.dataset.label}: ${t.raw}%`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: "rgba(148,163,184,0.2)", borderDash: [4, 4] },
+            ticks: { font: { size: 11 } }
+          },
+          y: {
+            ticks: {
+              callback: (v) => v + "%",
+              font: { size: 11 }
+            },
+            grid: { color: "rgba(148,163,184,0.18)", borderDash: [4, 4] }
+          }
+        }
+      },
+    });
+
+    // Financial Performance Overview (Gradient Bars + PAT Line)
+    const pfCtx = document.getElementById("performanceChart").getContext("2d");
+
+    function grad(c1, c2) {
+      const g = pfCtx.createLinearGradient(0, 0, 0, 300);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      return g;
+    }
+
+    performanceChart = new Chart(pfCtx, {
+      type: "bar",
+      data: {
+        labels: ["FY21-22", "FY22-23", "FY23-24", "FY24-25", "FY25-26"],
+        datasets: [
+          {
+            label: "Revenue (Cr)",
+            data: [158.62, 131.38, 181.06, 401.10, 183.52],
+            backgroundColor: grad("rgba(59,130,246,0.95)", "rgba(59,130,246,0.25)"),
+            borderRadius: 14,
+            borderSkipped: false,
+          },
+          {
+            label: "EBITDA (Cr)",
+            data: [0.91, 0.80, 3.10, 3.15, 1.22],
+            backgroundColor: grad("rgba(239,68,68,0.95)", "rgba(239,68,68,0.25)"),
+            borderRadius: 14,
+            borderSkipped: false,
+          },
+          {
+            type: "line",
+            label: "PAT (Cr)",
+            data: [0.03, -0.09, 1.53, 1.56, 0.83],
+            borderWidth: 3,
+            tension: 0.4,
+            borderColor: "rgba(245,158,11,1)",
+            pointBackgroundColor: "#f59e0b",
+            pointRadius: 4,
+            yAxisID: "y1"
+          }
+        ]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              usePointStyle: true,
+              pointStyle: "circle",
+              font: { size: 11 }
+            }
+          },
+          tooltip: {
+            mode: "index",
+            intersect: false,
+            backgroundColor: "#020617",
+            padding: 10,
+            cornerRadius: 10,
+            callbacks: {
+              label: (t) => {
+                return ` ${t.dataset.label}: ₹${t.raw.toFixed(2)} Cr`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: "rgba(148,163,184,0.18)", borderDash: [4, 4] },
+            ticks: { font: { size: 11 } }
+          },
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: "₹ Crores" },
+            ticks: { font: { size: 11 } },
+            grid: { color: "rgba(148,163,184,0.18)", borderDash: [4, 4] },
+          },
+          y1: {
+            beginAtZero: true,
+            position: "right",
+            title: { display: true, text: "PAT (Cr)" },
+            grid: { drawOnChartArea: false },
+            ticks: { font: { size: 11 } }
+          }
+        }
+      },
+    });
+
+    /* -------- YEAR TOGGLE LOGIC -------- */
+    function updateCharts() {
+      const activeYears = [...document.querySelectorAll(".year-toggle.active")].map(
+        btn => btn.dataset.year
+      );
+
+      // if user deselects all, auto-reactivate first year to avoid empty chart
+      if (activeYears.length === 0) {
+        const firstBtn = document.querySelector(".year-toggle");
+        if (firstBtn) {
+          firstBtn.classList.add("active");
+        }
+      }
+
+      const years = [...document.querySelectorAll(".year-toggle.active")].map(
+        btn => btn.dataset.year
+      );
+      if (years.length === 0) return;
+
+      // Update Performance chart
+      performanceChart.data.labels = years;
+      performanceChart.data.datasets[0].data = years.map(y => yearData[y].revenue);
+      performanceChart.data.datasets[1].data = years.map(y => yearData[y].ebitda);
+      performanceChart.data.datasets[2].data = years.map(y => yearData[y].pat);
+
+      // Update Profitability chart
+      profitabilityChart.data.labels = years;
+      profitabilityChart.data.datasets[0].data = years.map(y => yearData[y].gp);
+      profitabilityChart.data.datasets[1].data = years.map(y => yearData[y].ebitdaMargin);
+      profitabilityChart.data.datasets[2].data = years.map(y => yearData[y].patMargin);
+
+      performanceChart.update();
+      profitabilityChart.update();
+    }
+
+    document.querySelectorAll(".year-toggle").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("active");
+        updateCharts();
+      });
+    });
+
+    /* -------- ASSUMPTION LOGIC -------- */
+
+    const scenarios = {
+      bear: {
+        revenueGrowth: [10, 9, 8, 7, 6],
+        cogs: [70, 71, 72, 73, 74],
+        employeeCost: [12, 12, 12, 12, 12],
+        otherExpenses: [18, 18, 18, 18, 18],
+        depreciation: [15, 14, 13, 12, 12],
+        taxRate: [20, 20, 20, 20, 20],
+        receivableDays: [90, 95, 95, 100, 100],
+        inventoryDays: [120, 120, 115, 115, 110],
+        payableDays: [80, 80, 78, 75, 75],
+        wacc: 13,
+        tgr: 4,
+        capex: 7,
+      },
+      base: {
+        revenueGrowth: [15, 14, 13, 12, 11],
+        cogs: [66, 65, 64, 63, 62],
+        employeeCost: [11, 11, 11, 11, 11],
+        otherExpenses: [16, 16, 15, 15, 15],
+        depreciation: [12, 12, 12, 12, 12],
+        taxRate: [25, 25, 25, 25, 25],
+        receivableDays: [75, 72, 70, 68, 65],
+        inventoryDays: [110, 105, 100, 98, 95],
+        payableDays: [85, 85, 83, 80, 80],
+        wacc: 12,
+        tgr: 5,
+        capex: 6,
+      },
+      bull: {
+        revenueGrowth: [22, 20, 18, 16, 15],
+        cogs: [62, 61, 60, 59, 58],
+        employeeCost: [10, 10, 10, 9.5, 9.5],
+        otherExpenses: [14, 14, 13.5, 13, 13],
+        depreciation: [11, 11, 11, 11, 11],
+        taxRate: [27, 27, 27, 27, 27],
+        receivableDays: [65, 62, 60, 58, 55],
+        inventoryDays: [100, 95, 92, 90, 88],
+        payableDays: [90, 90, 88, 86, 85],
+        wacc: 11,
+        tgr: 6,
+        capex: 5,
+      },
+    };
+
+    const scenarioNameEl = document.getElementById("scenarioName");
+    const scenarioBtns = document.querySelectorAll(".scenario-btn");
+
+    function fillRowInputs(tableId, key, values) {
+      const row = document.querySelector(`#${tableId} tr[data-key="${key}"]`);
+      if (!row) return;
+      const inputs = row.querySelectorAll("input");
+      inputs.forEach((input, i) => {
+        input.value = values[i];
+      });
+    }
+
+    function applyScenario(name) {
+      const s = scenarios[name];
+      if (!s) return;
+
+      ["revenueGrowth","cogs","employeeCost","otherExpenses","depreciation","taxRate"]
+        .forEach((k) => fillRowInputs("plAssumptions", k, s[k]));
+
+      ["receivableDays","inventoryDays","payableDays"]
+        .forEach((k) => fillRowInputs("wcAssumptions", k, s[k]));
+
+      waccSlider.value = s.wacc;
+      tgrSlider.value = s.tgr;
+      capexSlider.value = s.capex;
+      updateSliderLabels();
+
+      scenarioNameEl.textContent =
+        name.charAt(0).toUpperCase() + name.slice(1) + " Case";
+    }
+
+    scenarioBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        scenarioBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyScenario(btn.dataset.scenario);
+      });
+    });
+
+    // Mark Custom on manual edit
+    document.querySelectorAll(".assumption-input").forEach((input) => {
+      input.addEventListener("input", () => {
+        scenarioBtns.forEach((b) => b.classList.remove("active"));
+        scenarioNameEl.textContent = "Custom";
+      });
+    });
+
+    // Valuation sliders
+    const waccSlider = document.getElementById("waccSlider");
+    const tgrSlider = document.getElementById("tgrSlider");
+    const capexSlider = document.getElementById("capexSlider");
+
+    function updateSliderLabels() {
+      document.getElementById("waccValue").textContent = waccSlider.value + "%";
+      document.getElementById("tgrValue").textContent = tgrSlider.value + "%";
+      document.getElementById("capexValue").textContent = capexSlider.value + "%";
+    }
+
+    [waccSlider, tgrSlider, capexSlider].forEach((slider) =>
+      slider.addEventListener("input", () => {
+        updateSliderLabels();
+        scenarioBtns.forEach((b) => b.classList.remove("active"));
+        scenarioNameEl.textContent = "Custom";
+      })
+    );
+
+    // Initial state
+    applyScenario("bear");
+    updateSliderLabels();
+    animateCounters();
+    updateCharts(); // sync charts with initial all-active years
+
+
+  async function loadExcelData(){
+  const file = await fetch("Sorich_Dashboard_Clean.xlsx");
+  const data = await file.arrayBuffer();
+  const workbook = XLSX.read(data);
+
+  // Pick the sheet that has your real values
+  const sheet = workbook.Sheets["Dashboard"]; // change sheet name if needed
+  const json = XLSX.utils.sheet_to_json(sheet, {header:1});
+
+  // Example: Get Revenue from Cell B2
+  const fy25Revenue = json[1][1]; // Row 2, Col 2
+  document.querySelector('.card-value[data-value]').textContent = "₹" + fy25Revenue;
+
+  console.log("Data loaded from Excel:", json);
+}
+
+window.onload = loadExcelData;
+
+
+
+const historicalEl = [...document.querySelectorAll("*")].find(
+  el => el.textContent.trim() === "HISTORICAL"
+);
+
+if (historicalEl) {
+  const summaryHTML = `
+    <div style="
+      font-weight:600; 
+      font-size:14px;
+      margin-bottom:6px;
+      color:#111;
+    ">Historical Summary</div>
+
+    <div style="font-size:13px;margin-bottom:8px;">
+      <span style="font-weight:600;">FY21-22 → FY25-26 Overview</span>
+    </div>
+
+    <div style="font-size:12.5px; line-height:1.55;">
+      <span style="color:#5146E5; font-weight:600;">• GP%:</span> 20% → 20% 
+      (Peak: 27% in FY23-24) <br>
+      <span style="color:#E84E99; font-weight:600;">• EBITDA%:</span> 6% → 7% 
+      (Peak: 17% in FY23-24) <br>
+      <span style="color:#E8A13C; font-weight:600;">• PAT%:</span> 0% → 5% 
+      (Low: -1% in FY22-23)
+    </div>
+
+    <div style="
+      margin-top:10px; 
+      padding:8px 10px; 
+      background:#F8F9FC;
+      border-radius:8px;
+      font-size:12px;
+      text-align:center;
+      color:#475569;
+      border:1px solid #E5E7EB;
+    ">
+      📌 <b>FY23-24</b> was the strongest performing year.
+    </div>
+  `;
+
+  historicalEl.addEventListener("mouseenter", () => {
+    const tip = document.createElement("div");
+    tip.id = "hist-summary-popup";
+    
+    tip.innerHTML = summaryHTML;
+    tip.style.position = "absolute";
+    tip.style.width = "260px";
+    tip.style.background = "#ffffff";
+    tip.style.padding = "14px 16px";
+    tip.style.borderRadius = "14px";
+    tip.style.boxShadow = "0 12px 28px rgba(0,0,0,0.12)";
+    tip.style.border = "1px solid #F1F5F9";
+    tip.style.fontFamily = "Inter, sans-serif";
+    tip.style.color = "#1E293B";
+    tip.style.zIndex = "999999";
+    tip.style.transition = "all 0.15s ease";
+
+    const rect = historicalEl.getBoundingClientRect();
+    tip.style.top = (rect.bottom + window.scrollY + 10) + "px";
+    tip.style.left = (rect.left + window.scrollX - 50) + "px";
+
+    document.body.appendChild(tip);
+  });
+
+  historicalEl.addEventListener("mouseleave", () => {
+    document.getElementById("hist-summary-popup")?.remove();
+  });
+}
+
+
+const marginEl = [...document.querySelectorAll("*")].find(
+  el => el.textContent.trim() === "MARGINS"
+);
+
+if (marginEl) {
+  const marginSummary = `
+    <div style="font-weight:600; font-size:14px; margin-bottom:6px; color:#111;">
+      Margin Summary
+    </div>
+
+    <div style="font-size:13px;margin-bottom:8px;">
+      <span style="font-weight:600;">FY21-22 → FY25-26 Performance</span>
+    </div>
+
+<div style="font-size:12.5px; line-height:1.55;">
+      <span style="color:#5146E5; font-weight:600;">• Current Ratio:</span> Improved from ~2.3 to ~2.5, indicating comfortable short-term liquidity<br>
+      <span style="color:#E84E99; font-weight:600;">• Debtors Turnover:</span> Strengthened to ~5.1×, reflecting better receivables collection efficiency<br>
+      <span style="color:#E8A13C; font-weight:600;">• Creditors Turnover:</span> Stable around ~7.1×, indicating disciplined supplier payment management
+    </div>
+
+    <div style="
+      margin-top:10px; 
+      padding:8px 10px; 
+      background:#F8F9FC;
+      border-radius:8px;
+      font-size:12px;
+      text-align:center;
+      color:#475569;
+      border:1px solid #E5E7EB;
+    ">
+      🔍 Margins indicate strong improvement post FY22-23.
+    </div>
+  `;
+
+  marginEl.addEventListener("mouseenter", () => {
+    const tip = document.createElement("div");
+    tip.id = "margin-summary-popup";
+    tip.innerHTML = marginSummary;
+    tip.style.position = "absolute";
+    tip.style.width = "260px";
+    tip.style.background = "#ffffff";
+    tip.style.padding = "14px 16px";
+    tip.style.borderRadius = "14px";
+    tip.style.boxShadow = "0 12px 28px rgba(0,0,0,0.12)";
+    tip.style.border = "1px solid #F1F5F9";
+    tip.style.fontFamily = "Inter, sans-serif";
+    tip.style.color = "#1E293B";
+    tip.style.zIndex = "999999";
+
+    const rect = marginEl.getBoundingClientRect();
+    tip.style.top = (rect.bottom + window.scrollY + 10) + "px";
+    tip.style.left = (rect.left + window.scrollX - 50) + "px";
+
+    document.body.appendChild(tip);
+  });
+
+  marginEl.addEventListener("mouseleave", () => {
+    document.getElementById("margin-summary-popup")?.remove();
+  });
+}
+
+
+// FIND the OVERVIEW label by text (no HTML change needed)
+const overviewEl = [...document.querySelectorAll("*")].find(
+  el => el.textContent.trim().toUpperCase() === "OVERVIEW"
+);
+
+if (overviewEl) {
+  // TOOLTIP CONTENT (professional layout)
+  const overviewSummary = `
+    <div style="font-weight:600; font-size:14px; margin-bottom:6px; color:#111;">
+      Overview Summary
+    </div>
+
+    <div style="font-size:12.5px; line-height:1.55; margin-bottom:10px;">
+      Sorich Foils Pvt. Ltd. performance from FY21-22 → FY25-26 is based on
+      real P&L, Balance Sheet, and Cash Flow data integrated into this dashboard.
+    </div>
+
+    <div style="font-size:12.5px; line-height:1.55;">
+      <span style="font-weight:600; color:#5146E5;">• Revenue Trend:</span> 
+      ₹158.62 Cr → ₹183.52 Cr over 5 years<br>
+
+      <span style="font-weight:600; color:#E84E99;">• Profitability Strength:</span> 
+      FY23-24 was the best year in EBITDA & PAT performance<br>
+
+      <span style="font-weight:600; color:#E8A13C;">• Margin Recovery:</span> 
+      PAT improved from -1% (FY22-23) → 5% (FY25-26)
+    </div>
+
+    <div style="
+      margin-top:10px; 
+      padding:8px 10px; 
+      background:#F8F9FC;
+      border-radius:8px;
+      font-size:12px;
+      text-align:center;
+      color:#475569;
+      border:1px solid #E5E7EB;
+    ">
+      📌 Result: Consistent recovery & strong growth momentum.
+    </div>
+  `;
+
+  // SHOW TOOLTIP
+  overviewEl.addEventListener("mouseenter", () => {
+    const tip = document.createElement("div");
+    tip.id = "overview-summary-popup";
+    tip.innerHTML = overviewSummary;
+
+    // STYLE (NO DESIGN CHANGE TO ORIGINAL UI)
+    tip.style.position = "absolute";
+    tip.style.width = "270px";
+    tip.style.background = "#ffffff";
+    tip.style.padding = "14px 16px";
+    tip.style.borderRadius = "14px";
+    tip.style.boxShadow = "0 12px 28px rgba(0,0,0,0.12)";
+    tip.style.border = "1px solid #F1F5F9";
+    tip.style.fontFamily = "Inter, sans-serif";
+    tip.style.color = "#1E293B";
+    tip.style.zIndex = "1000000";
+
+    // POSITIONING WITH EDGE CHECK
+    const rect = overviewEl.getBoundingClientRect();
+    const screenWidth = window.innerWidth;
+    const tooltipWidth = 270;
+    let leftPos = rect.left + window.scrollX - 40;
+
+    if (leftPos + tooltipWidth > screenWidth) leftPos = screenWidth - tooltipWidth - 20;
+    if (leftPos < 0) leftPos = 20;
+
+    tip.style.top = (rect.bottom + window.scrollY + 10) + "px";
+    tip.style.left = leftPos + "px";
+
+    document.body.appendChild(tip);
+  });
+
+  // REMOVE TOOLTIP ON MOUSE LEAVE
+  overviewEl.addEventListener("mouseleave", () => {
+    document.getElementById("overview-summary-popup")?.remove();
+  });
+}
+
+
+
+
+
+/* ========= FINAL MULTI SELECT KPI SYSTEM ========== */
+const kpiRevenue = document.querySelector('.card:nth-child(1) .card-value');
+const kpiGP = document.querySelector('.card:nth-child(2) .card-value');
+const kpiEBITDA = document.querySelector('.card:nth-child(3) .card-value');
+const kpiPAT = document.querySelector('.card:nth-child(4) .card-value');
+
+let selectedYears = ["FY25-26"]; // default selection
+
+function updateKPIs() {
+  let rev = 0, eb = 0, pat = 0, gp = 0;
+
+  selectedYears.forEach(y => {
+    const d = yearData[y];
+    rev += d.revenue;
+    eb += d.ebitda;
+    pat += d.pat;
+    gp += d.revenue * (d.gp / 100);
+  });
+
+  kpiRevenue.textContent = `₹${rev.toFixed(2)}`;
+  kpiGP.textContent = `₹${gp.toFixed(2)}`;
+  kpiEBITDA.textContent = `₹${eb.toFixed(2)}`;
+  kpiPAT.textContent = `₹${pat.toFixed(2)}`;
+
+  function updateRatioChartFromKPIs() {
+  if (!ratioChart) return;
+  if (!selectedYears || selectedYears.length === 0) return;
+
+  // ✅ Use the LAST selected year only
+  const year = selectedYears[selectedYears.length - 1];
+
+  if (!ratioData[year]) return;
+
+  ratioChart.data.datasets[0].data = [
+    ratioData[year].current,
+    ratioData[year].debtors,
+    ratioData[year].creditors
+  ];
+
+  ratioChart.update();
+}
+
+}
+
+// CLICK HANDLING
+document.querySelectorAll('.year-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const y = btn.getAttribute('data-year');
+
+    // toggle select / unselect
+    if (selectedYears.includes(y)) {
+      selectedYears = selectedYears.filter(v => v !== y);
+      btn.classList.remove("active");
+    } else {
+      selectedYears.push(y);
+      btn.classList.add("active");
+    }
+
+    // if user unselects everything → keep last year
+    if (selectedYears.length === 0) {
+      selectedYears = ["FY25-26"];
+      document.querySelectorAll(".year-toggle").forEach(b => b.classList.remove("active"));
+      document.querySelector('.year-toggle[data-year="FY25-26"]').classList.add("active");
+    }
+
+    updateKPIs();
+  });
+});
+
+updateKPIs(); // INITIAL LOAD
+
+/* =========================================================
+   RATIO ANALYSIS – ERROR-FREE FINAL VERSION
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---- REAL RATIO DATA (PER YEAR) ---- */
+  const ratioData = {
+    "FY21-22": { current: 2.31, debtors: 4.85, creditors: 6.72 },
+    "FY22-23": { current: 2.18, debtors: 4.40, creditors: 6.10 },
+    "FY23-24": { current: 2.62, debtors: 5.95, creditors: 7.85 },
+    "FY24-25": { current: 2.74, debtors: 5.32, creditors: 7.48 },
+    "FY25-26": { current: 2.49, debtors: 5.12, creditors: 7.10 }
+  };
+
+  /* ---- SAFELY GET CANVAS ---- */
+  const canvas = document.getElementById("marginChart");
+  if (!canvas) {
+    console.error("❌ marginChart canvas not found");
+    return;
+  }
+
+  /* ---- CREATE CHART INSTANCE ---- */
+  const marginChart = new Chart(canvas.getContext("2d"), {
+    type: "bar",
+    data: {
+      labels: [
+        "Current Ratio",
+        "Debtors Turnover Ratio",
+        "Creditors Turnover Ratio"
+      ],
+      datasets: [{
+        data: [0, 0, 0],
+        borderRadius: 16,
+        barThickness: 26,
+        backgroundColor: [
+          "rgba(79,70,229,0.92)",
+          "rgba(16,185,129,0.92)",
+          "rgba(245,158,11,0.92)"
+        ],
+        borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#0F172A",
+          padding: 12,
+          displayColors: false,
+          callbacks: {
+            label: ctx => `Ratio: ${ctx.parsed.x.toFixed(2)}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: {
+            callback: v => Number(v).toFixed(2)
+          },
+          grid: {
+            color: "rgba(148,163,184,0.25)",
+            borderDash: [4, 4]
+          }
+        },
+        y: {
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  /* ---- UPDATE CHART FOR ONE YEAR ---- */
+  function updateMarginChart(year) {
+    if (!ratioData[year]) return;
+
+    marginChart.data.datasets[0].data = [
+      ratioData[year].current,
+      ratioData[year].debtors,
+      ratioData[year].creditors
+    ];
+
+    marginChart.update();
+  }
+
+  /* ---- CONNECT TO YEAR BUTTONS ---- */
+  document.querySelectorAll(".year-toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const year = btn.getAttribute("data-year");
+      updateMarginChart(year);
+    });
+  });
+
+  /* ---- INITIAL LOAD ---- */
+  updateMarginChart("FY25-26");
+
+});
+
+
+/* ===== P&L MODE TOGGLE (Actual vs Assumption) ===== */
+const plButtons = document.querySelectorAll(".pl-btn");
+
+plButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    plButtons.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    const mode = btn.dataset.mode;
+    console.log("P&L Mode Selected:", mode);
+
+    /*
+      FUTURE USE:
+      if (mode === "actual") {
+        // show actual values
+      } else {
+        // show assumption / projected values
+      }
+    */
+  });
+});
+</script>
+<script>
+/* ===== PROFIT & LOSS ACTUAL vs ASSUMPTION TOGGLE ===== */
+
+(function () {
+
+  const plSection = document.getElementById("pl-section");
+  if (!plSection) return;
+
+  const buttons = plSection.querySelectorAll(".pl-btn");
+  const cells = plSection.querySelectorAll("td[data-assumption]");
+
+  // Store actual values ONCE
+  cells.forEach(cell => {
+    if (!cell.dataset.actual) {
+      cell.dataset.actual = cell.innerText.trim();
+    }
+  });
+
+  buttons.forEach(btn => {
+    btn.addEventListener("click", function () {
+
+      const mode = this.dataset.mode;
+
+      // Toggle button UI
+      buttons.forEach(b => b.classList.remove("active"));
+      this.classList.add("active");
+
+      // Switch values
+      cells.forEach(cell => {
+        cell.innerText =
+          mode === "assumption"
+            ? cell.dataset.assumption
+            : cell.dataset.actual;
+      });
+    });
+  });
+
+})();
+</script>
+<script>
+/* ===== P&L YEAR TOGGLE (ACTUAL vs ASSUMPTION) ===== */
+
+const plButtons = document.querySelectorAll("#pl-section .pl-btn");
+
+plButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+
+    // Toggle active button
+    plButtons.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    const mode = btn.dataset.mode;
+
+    if (mode === "assumption") {
+      document.querySelectorAll(".pl-actual").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".pl-assumption").forEach(el => el.classList.remove("hidden"));
+    } else {
+      document.querySelectorAll(".pl-assumption").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".pl-actual").forEach(el => el.classList.remove("hidden"));
+    }
+  });
+});
+</script>
+<script>
+function showActualPL() {
+  document.querySelectorAll('.pl-actual').forEach(el => el.classList.remove('hidden'));
+  document.querySelectorAll('.pl-assumption').forEach(el => el.classList.add('hidden'));
+}
+
+function showAssumptionPL() {
+  document.querySelectorAll('.pl-actual').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.pl-assumption').forEach(el => el.classList.remove('hidden'));
+}
+</script>
+
+<script>
+function showActualPL() {
+  // Show actual columns
+  document.querySelectorAll('.pl-actual')
+    .forEach(el => el.classList.remove('hidden'));
+  document.querySelectorAll('.pl-assumption')
+    .forEach(el => el.classList.add('hidden'));
+
+  // Hide scenario banner
+  document.getElementById('scenarioSection').classList.add('hidden');
+}
+
+function showAssumptionPL() {
+  // Show assumption columns
+  document.querySelectorAll('.pl-actual')
+    .forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.pl-assumption')
+    .forEach(el => el.classList.remove('hidden'));
+
+  // Show scenario banner
+  document.getElementById('scenarioSection').classList.remove('hidden');
+}
+
+function setScenario(type) {
+
+  // Update button UI
+  document.querySelectorAll('.scenario-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+
+  // Update scenario label text
+  const label = document.querySelector('#scenarioSection strong');
+  if (label) {
+    label.textContent =
+      type === 'bear' ? 'Bear Case' :
+      type === 'base' ? 'Base Case' :
+      'Bull Case';
+  }
+
+  // Update forecast values
+  document.querySelectorAll('.pl-assumption').forEach(cell => {
+    const value = cell.getAttribute(`data-${type}`);
+    if (value) {
+      cell.textContent = value;
+    }
+  });
+}
+
+</script>
+
+
+
+
+</body>
+</html>
